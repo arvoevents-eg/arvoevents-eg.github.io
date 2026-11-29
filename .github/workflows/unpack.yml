@@ -1,0 +1,23 @@
+name: unpack
+on:
+  push:
+    branches: [main]
+permissions:
+  contents: write
+jobs:
+  unpack:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Unpack zip
+        run: |
+          shopt -s nullglob
+          zips=(*.zip)
+          if [ ${#zips[@]} -eq 0 ]; then echo "no zip"; exit 0; fi
+          unzip -o "${zips[0]}" -d .
+          rm -f "${zips[@]}"
+          git config user.name arvoevents-eg
+          git config user.email arvoevents-eg@users.noreply.github.com
+          git add -A
+          git commit -m "Unpack files" || exit 0
+          git push
