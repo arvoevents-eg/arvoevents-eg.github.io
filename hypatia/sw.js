@@ -75,3 +75,5 @@ self.addEventListener('fetch', (event) => {
     return res || Response.error();
   })());
 });
+
+// deploy trigger: ce25 publish (no behaviour change)
