@@ -1,18 +1,74 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8" /><meta name="viewport" content="width=device-width,initial-scale=1" /><title>Hypatia Art Space</title><meta name="theme-color" content="#07172E" /><link rel="manifest" href="./manifest.webmanifest" /><link rel="apple-touch-icon" href="./apple-touch-icon.png" /><meta name="apple-mobile-web-app-capable" content="yes" /><meta name="mobile-web-app-capable" content="yes" /><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" /><meta name="apple-mobile-web-app-title" content="Hypatia" />  <script type="module" crossorigin src="./assets/index-BkLbJdLU.js"></script>
+<html lang="en"><head><meta charset="utf-8" /><meta name="viewport" content="width=device-width,initial-scale=1" /><title>Hypatia Art Space</title><meta name="theme-color" content="#07172E" /><link rel="manifest" href="./manifest.webmanifest" /><link rel="apple-touch-icon" href="./apple-touch-icon.png" /><meta name="apple-mobile-web-app-capable" content="yes" /><meta name="mobile-web-app-capable" content="yes" /><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" /><meta name="apple-mobile-web-app-title" content="Hypatia" />
+<style>
+  html, body { margin: 0; padding: 0; background: #07172E; color: #F3EFE4; }
+  #boot { min-height: 100vh; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px; padding: 24px; box-sizing: border-box; text-align: center; font-family: Georgia, 'Times New Roman', serif; }
+  #boot img { width: 76px; height: 76px; border-radius: 50%; }
+  #boot b { font-size: 22px; letter-spacing: 0.02em; }
+  #boot small { color: #8FA6BF; font-size: 13px; letter-spacing: 0.16em; text-transform: uppercase; }
+  #boot p { color: #C8D6E5; font-size: 14px; max-width: 320px; line-height: 1.5; margin: 6px 0 0; font-family: system-ui, -apple-system, sans-serif; }
+  #boot .row { display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; margin-top: 8px; }
+  #boot button { font: inherit; font-family: system-ui, -apple-system, sans-serif; font-size: 15px; padding: 12px 18px; border-radius: 10px; border: 1px solid #2FD9C7; background: #2FD9C7; color: #04201E; font-weight: 700; }
+  #boot button.ghost { background: transparent; color: #E6C27C; border-color: #E6C27C; }
+</style>
+  <script type="module" crossorigin src="./assets/index-Dlh565m2.js"></script>
   <link rel="stylesheet" crossorigin href="./assets/index-DtCW_W_4.css">
 </head>
-<body><div id="root"></div><script>
-(function(){
-  if(!("serviceWorker" in navigator)) return;
-  var reloaded=false;
-  navigator.serviceWorker.addEventListener("controllerchange",function(){
-    if(reloaded) return; reloaded=true; location.reload();
+<body>
+<div id="root"><div id="boot"><img src="./badge.png" alt="" /><b>Hypatia</b><small>Art Space</small><p id="boot-msg">Opening the till...</p></div></div>
+<script>
+(function () {
+  var started = Date.now();
+  function panel(title, detail) {
+    var root = document.getElementById('root');
+    if (!root) return;
+    if (window.__hypatiaBooted) return;
+    root.innerHTML =
+      '<div id="boot">' +
+      '<b>Hypatia</b><small>Art Space</small>' +
+      '<p><strong>' + title + '</strong></p>' +
+      '<p>' + detail + '</p>' +
+      '<div class="row">' +
+      '<button id="boot-reload">Reload</button>' +
+      '<button id="boot-update" class="ghost">Update the app</button>' +
+      '</div>' +
+      '<p style="opacity:.6;font-size:12px">If it keeps happening, tell Devo.</p>' +
+      '</div>';
+    var r = document.getElementById('boot-reload');
+    if (r) r.onclick = function () { location.reload(); };
+    var u = document.getElementById('boot-update');
+    if (u) u.onclick = function () {
+      u.textContent = 'Updating...';
+      Promise.resolve()
+        .then(function () {
+          if (navigator.serviceWorker && navigator.serviceWorker.getRegistrations) {
+            return navigator.serviceWorker.getRegistrations().then(function (rs) {
+              return Promise.all(rs.map(function (x) { return x.unregister(); }));
+            });
+          }
+        })
+        .then(function () {
+          if (window.caches && caches.keys) {
+            return caches.keys().then(function (ks) { return Promise.all(ks.map(function (k) { return caches.delete(k); })); });
+          }
+        })
+        .catch(function () {})
+        .then(function () { location.replace(location.pathname + '?v=' + Date.now()); });
+    };
+  }
+  window.__hypatiaFailed = panel;
+  window.addEventListener('error', function (e) {
+    if (window.__hypatiaBooted) return;
+    panel('The app did not start', 'Something went wrong while opening it' + (e && e.message ? ': ' + String(e.message).slice(0, 120) : '.'));
   });
-  addEventListener("load",function(){
-    navigator.serviceWorker.register("./sw.js",{updateViaCache:"none"}).then(function(reg){
-      try{ reg.update(); }catch(e){}
-    }).catch(function(){});
+  window.addEventListener('unhandledrejection', function () {
+    if (window.__hypatiaBooted) return;
+    panel('The app did not start', 'Something went wrong while opening it.');
   });
+  setTimeout(function () {
+    if (window.__hypatiaBooted) return;
+    panel('Still opening', 'This is taking longer than it should. Check the connection, or update the app.');
+  }, 9000);
 })();
-</script></body></html>
+</script>
+</body></html>
