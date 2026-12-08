@@ -79,3 +79,4 @@ self.addEventListener('fetch', (event) => {
 // deploy trigger: ce25 publish (no behaviour change)
 // deploy trigger: ce26 publish
 // deploy trigger: ce30 publish
+// deploy trigger: ce31 publish
