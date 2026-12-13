@@ -2,7 +2,7 @@
    Network first for the page, the bundle and the stylesheet; the cache is only the
    offline fallback, so a new deploy always wins on the next load.
    Bump CACHE whenever this file changes: activation purges every older cache. */
-const CACHE = 'hypatia-v9';
+const CACHE = 'hypatia-v10';
 const SHELL = './index.html';
 
 self.addEventListener('install', (event) => {
@@ -84,3 +84,4 @@ self.addEventListener('fetch', (event) => {
 // deploy trigger: ce34 publish
 // deploy trigger: ce35 publish
 // deploy trigger: ce36 publish
+// deploy trigger: ce37 publish
