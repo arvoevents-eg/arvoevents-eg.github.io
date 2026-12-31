@@ -1,27 +1,63 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8" /><meta name="viewport" content="width=device-width,initial-scale=1" /><title>Hypatia Art Space</title><meta name="theme-color" content="#07172E" /><link rel="manifest" href="./manifest.webmanifest" /><link rel="apple-touch-icon" href="./apple-touch-icon.png" /><meta name="apple-mobile-web-app-capable" content="yes" /><meta name="mobile-web-app-capable" content="yes" /><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" /><meta name="apple-mobile-web-app-title" content="Hypatia" />
+<html lang="ar" dir="rtl"><head><meta charset="utf-8" /><meta name="viewport" content="width=device-width,initial-scale=1" /><title>Hypatia Art Space</title><meta name="theme-color" content="#000000" /><link rel="manifest" href="./manifest.webmanifest" /><link rel="apple-touch-icon" href="./apple-touch-icon.png" /><meta name="apple-mobile-web-app-capable" content="yes" /><meta name="mobile-web-app-capable" content="yes" /><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" /><meta name="apple-mobile-web-app-title" content="Hypatia" />
 <style>
-  html, body { margin: 0; padding: 0; background: #07172E; color: #F3EFE4; }
-  #boot { min-height: 100vh; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px; padding: 24px; box-sizing: border-box; text-align: center; font-family: Georgia, 'Times New Roman', serif; }
-  #boot img { width: 76px; height: 76px; border-radius: 50%; }
+  html, body { margin: 0; padding: 0; background: #000; color: #F3EFE4; }
+  #closed { min-height: 100vh; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 18px; padding: 28px; box-sizing: border-box; text-align: center; font-family: system-ui, -apple-system, "Segoe UI", Tahoma, sans-serif; }
+  #closed img { width: 190px; max-width: 62vw; height: auto; display: block; }
+  #closed .lines { margin: 4px 0 0; font-size: 20px; line-height: 1.75; }
+  #closed form { display: flex; gap: 8px; margin: 8px 0 0; }
+  #closed input { font: inherit; font-size: 18px; letter-spacing: .3em; text-align: center; width: 132px; padding: 12px 14px; border-radius: 10px; border: 1px solid #3A3A3A; background: #111; color: #F3EFE4; outline: none; }
+  #closed input:focus { border-color: #C8342B; }
+  #closed button { font: inherit; font-size: 16px; padding: 12px 16px; border-radius: 10px; border: 1px solid #C8342B; background: #C8342B; color: #fff; font-weight: 700; cursor: pointer; }
+  #closed .err { margin: 0; min-height: 18px; font-size: 14px; color: #E4574C; }
+  #root { display: none; }
+  #boot { min-height: 100vh; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px; padding: 24px; box-sizing: border-box; text-align: center; font-family: system-ui, -apple-system, sans-serif; }
   #boot b { font-size: 22px; letter-spacing: 0.02em; }
   #boot small { color: #8FA6BF; font-size: 13px; letter-spacing: 0.16em; text-transform: uppercase; }
-  #boot p { color: #C8D6E5; font-size: 14px; max-width: 320px; line-height: 1.5; margin: 6px 0 0; font-family: system-ui, -apple-system, sans-serif; }
+  #boot p { color: #C8D6E5; font-size: 14px; max-width: 320px; line-height: 1.5; margin: 6px 0 0; }
   #boot .row { display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; margin-top: 8px; }
-  #boot button { font: inherit; font-family: system-ui, -apple-system, sans-serif; font-size: 15px; padding: 12px 18px; border-radius: 10px; border: 1px solid #2FD9C7; background: #2FD9C7; color: #04201E; font-weight: 700; }
+  #boot button { font: inherit; font-size: 15px; padding: 12px 18px; border-radius: 10px; border: 1px solid #2FD9C7; background: #2FD9C7; color: #04201E; font-weight: 700; }
   #boot button.ghost { background: transparent; color: #E6C27C; border-color: #E6C27C; }
 </style>
-  <script type="module" crossorigin src="./assets/index-ce37.js"></script>
   <link rel="stylesheet" crossorigin href="./assets/index-Caa_EcwF.css">
 </head>
 <body>
-<div id="root"><div id="boot"><img src="./badge.png" alt="" /><b>Hypatia</b><small>Art Space</small><p id="boot-msg">Opening the till...</p></div></div>
+<div id="closed">
+  <img src="../logo.png" alt="ARVO" onerror="this.onerror=null;this.src='./badge.png';" />
+  <p class="lines">هشام قبض فلوسه<br />الأبلكيشن ده من صنع ديڤيد</p>
+  <form id="gate" autocomplete="off">
+    <input id="pw" type="password" inputmode="numeric" dir="ltr" aria-label="كلمة السر" autocomplete="off" autocapitalize="off" spellcheck="false" />
+    <button type="submit">دخول</button>
+  </form>
+  <p class="err" id="err" role="alert"></p>
+</div>
+<div id="root"></div>
 <script>
 (function () {
-  var started = Date.now();
+  var KEYS = ['hypatia.cache.settings.v5', 'settings.v5'];
+  var closed = document.getElementById('closed');
+  var root = document.getElementById('root');
+  var err = document.getElementById('err');
+  var form = document.getElementById('gate');
+  var pw = document.getElementById('pw');
+  var started = false;
+
+  // The Settings password the app itself uses on this device, read from the
+  // app's own settings document in storage. The app's default is 0000.
+  function settingsPin() {
+    for (var i = 0; i < KEYS.length; i++) {
+      try {
+        var raw = localStorage.getItem(KEYS[i]);
+        if (!raw) continue;
+        var o = JSON.parse(raw);
+        var s = o && o.settingsPin !== undefined ? o : (o && o.v ? o.v : null);
+        if (s && typeof s.settingsPin === 'string' && s.settingsPin) return s.settingsPin;
+      } catch (e) {}
+    }
+    return '0000';
+  }
+
   function panel(title, detail) {
-    var root = document.getElementById('root');
-    if (!root) return;
     if (window.__hypatiaBooted) return;
     root.innerHTML =
       '<div id="boot">' +
@@ -56,19 +92,48 @@
         .then(function () { location.replace(location.pathname + '?v=' + Date.now()); });
     };
   }
+
+  function startApp() {
+    if (started) return;
+    started = true;
+    closed.style.display = 'none';
+    root.style.display = 'block';
+    var s = document.createElement('script');
+    s.type = 'module';
+    s.crossOrigin = 'anonymous';
+    s.src = './assets/index-ce37.js';
+    document.body.appendChild(s);
+    setTimeout(function () { if (!window.__hypatiaBooted) panel('Still opening', 'This is taking longer than it should. Check the connection, or update the app.'); }, 9000);
+  }
+
   window.__hypatiaFailed = panel;
   window.addEventListener('error', function (e) {
-    if (window.__hypatiaBooted) return;
+    if (!started || window.__hypatiaBooted) return;
     panel('The app did not start', 'Something went wrong while opening it' + (e && e.message ? ': ' + String(e.message).slice(0, 120) : '.'));
   });
   window.addEventListener('unhandledrejection', function () {
-    if (window.__hypatiaBooted) return;
+    if (!started || window.__hypatiaBooted) return;
     panel('The app did not start', 'Something went wrong while opening it.');
   });
-  setTimeout(function () {
-    if (window.__hypatiaBooted) return;
-    panel('Still opening', 'This is taking longer than it should. Check the connection, or update the app.');
-  }, 9000);
+
+  form.addEventListener('submit', function (ev) {
+    ev.preventDefault();
+    var v = pw.value;
+    if (!v) return;
+    if (v === settingsPin()) {
+      try { sessionStorage.setItem('hypatia.unlocked', '1'); } catch (e) {}
+      err.textContent = '';
+      pw.value = '';
+      startApp();
+    } else {
+      pw.value = '';
+      err.textContent = 'كلمة السر غلط';
+    }
+  });
+
+  var already = false;
+  try { already = sessionStorage.getItem('hypatia.unlocked') === '1'; } catch (e) {}
+  if (already) startApp(); else { try { pw.focus(); } catch (e) {} }
 })();
 </script>
 </body></html>
